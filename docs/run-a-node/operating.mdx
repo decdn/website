@@ -13,7 +13,7 @@ description: Day-to-day operation of a deCDN node, covering status commands, cac
 | `decdn node status`       | DHT participation                                              |
 | `decdn node top`          | Live metrics                                                   |
 | `decdn node lanes`        | USDC accrued per payment lane, against the redeem threshold    |
-| `decdn node pools`        | The node's buyer pool for cache-miss pulls                     |
+| `decdn pool list`         | The node's buyer pool for cache-miss pulls                     |
 | `decdn node doctor`       | Readiness checks across config, chain and network              |
 | `decdn node reload`       | Re-reads the hot-reloadable config sections (same as `SIGHUP`) |
 | `decdn node drain --wait` | Graceful shutdown that finishes in-flight deliveries           |
@@ -42,7 +42,7 @@ With pull-through off, a cache miss is served as not-found and the client goes e
 node_to_node_pull_through_enabled = true
 ```
 
-Pull-through spends USDC from the node's buyer pool, 10 USDC by default. Fund the operator address with testnet USDC from [Circle's faucet](https://faucet.circle.com). The node opens the pool on its own. If pulls never succeed, check `decdn_buyer_wallet_usdc` and `decdn node pools`. To cap what the node pays per MB upstream, set `cache.max_rate_per_mb`.
+Pull-through spends USDC from the node's buyer pool, 10 USDC by default. Fund the operator address with testnet USDC from [Circle's faucet](https://faucet.circle.com). The node opens the pool on its own. If pulls never succeed, check `decdn_buyer_wallet_usdc` and `decdn pool list`. To cap what the node pays per MB upstream, set `cache.max_rate_per_mb`.
 
 ## Disk
 
