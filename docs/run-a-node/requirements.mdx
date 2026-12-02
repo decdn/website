@@ -34,6 +34,8 @@ The trade-off is economic. A cache miss either goes unserved or is filled by a p
 
 Open **UDP 4433** to the internet, and forward it on your router if you are behind NAT. Keep metrics and admin on localhost. The node makes outbound connections to the Arbitrum RPC endpoint and to relays.
 
+**The RPC endpoint must serve state back to the chain's `safe` block.** The node reads the content blacklist at the `safe` block, which on Arbitrum trails the head by thousands of blocks. An endpoint that keeps state for its most recent blocks only, such as a pruning full node, keeps the node from starting.
+
 **A static IP is not required.** The transport hole-punches through NAT, falls back to a content-blind relay when a direct path fails, and updates the node's registered addresses when its public address changes. A direct UDP path is faster than a relayed one, so a stable public IPv4 or IPv6 address with 4433 forwarded gives the best results. See [NAT traversal](/protocol/network#nat-traversal).
 
 ## Operating system
