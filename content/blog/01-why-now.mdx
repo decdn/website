@@ -42,7 +42,7 @@ Five years ago the only way to pay node operators on-chain was a volatile native
 
 Per-MB delivery payments are on the order of $0.00001 — six orders of magnitude below any L1 transaction fee. Without an off-chain channel mechanism the economics never close. But payment channels need to _open_ and _settle_ on-chain, which on Ethereum mainnet costs $5–50 per transaction. That kills the channel before it starts.
 
-The current generation of low-cost EVM L2s brought execution costs to ~$0.05–0.10 per transaction while keeping Ethereum-grade security via fraud proofs. A full channel lifecycle on our target L2 — open + close + settle — costs ~$0.23, a 2.3% overhead on a recommended 10 USDC default deposit, amortizing toward zero across long-lived channels. That's the number that makes the unit economics work. It did not exist in production before 2023.
+The current generation of low-cost EVM L2s brought execution costs to ~$0.05–0.10 per transaction while keeping Ethereum-grade security via fraud proofs. decdn puts that cost where it amortizes best. A payer opens one reusable payment pool and tops it up now and then, with no open or close per node or per download. The nodes carry settlement: each redeems its vouchers when it chooses, batching many payers into one transaction, at a fraction of a cent per payer. That is what makes per-MB unit economics work. It did not exist in production before 2023.
 
 The same maturity wave gave us:
 
