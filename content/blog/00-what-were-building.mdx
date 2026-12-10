@@ -18,9 +18,9 @@ decdn is the same job — caching content near users, routing around the slow pa
 
 There are two kinds of participant in the network.
 
-**Nodes** serve content. A node is a process running on a server (cloud VPS, dedicated hardware, or a spare machine in someone's closet) that burns a share of its native-token deposit each week to take part, joins the peer mesh, advertises itself via gossip, and accepts paid delivery requests. Nodes set their own per-megabyte rate, manage their own cache, and earn USDC for every byte they ship. Some nodes are configured with an origin backend (S3, R2, B2, NFS, local disk) — those are the ones that can answer the first request for a hash that's never been served before. Most nodes are pure caches that pull from peers on miss and re-serve.
+**Nodes** serve content. A node is a process running on a server (cloud VPS, dedicated hardware, or a spare machine in someone's closet) that burns a share of its native-token deposit each week to take part, joins the peer mesh, publishes what it holds to a DHT, and accepts paid delivery requests. Nodes set their own per-megabyte rate, manage their own cache, and earn USDC for every byte they ship. Some nodes are configured with an origin backend (S3, R2, B2, NFS, local disk) — those are the ones that can answer the first request for a hash that's never been served before. Most nodes are pure caches that pull from peers on miss and re-serve.
 
-**Clients** consume content. A client opens a payment channel against a node's network identity, deposits some USDC, and signs vouchers as bytes flow. Each voucher is a structured signature saying "I now owe this node N USDC, cumulative." When the session ends, the channel closes on-chain and the node gets paid. The client only ever pays for bytes it received, verified, and accepted.
+**Clients** consume content. A client opens a payment pool once, deposits some USDC, and pays every node it fetches from out of that pool, signing vouchers as bytes flow. Each voucher is a structured signature saying "I now owe this node N USDC, cumulative." The node redeems its vouchers on-chain when it chooses and gets paid. The client only ever pays for bytes it received, verified, and accepted.
 
 There's no third role. No platform. No middleman. The protocol is the platform.
 
@@ -32,10 +32,10 @@ Every part of the stack is a primitive that already exists. decdn is the protoco
 - **iroh**, for QUIC-based peer-to-peer transport with NAT traversal, hole punching, relay fallback, and connection migration as a library function.
 - **BLAKE3**, for content addressing — every blob is identified by the BLAKE3 hash of its bytes; verification happens at line rate at receipt.
 - **USDC**, for delivery payments — denominated in dollars, the same currency as a node operator's server bill.
-- A low-cost EVM L2 for settlement — payment channels open, close, and dispute on-chain, with per-transaction costs in the cents range.
+- **Ethereum** for the token and governance, and low-cost EVM chains for settlement: a payment pool opens once and nodes redeem vouchers against it, with per-transaction costs in the cents range.
 - **ERC-4337 account abstraction** and **Safe smart wallets**, so operators and clients can use modern wallet UX, batch approvals, and pay gas in stablecoins instead of native chain tokens.
 
-The protocol surface is thin: a wire format for probe and delivery, a payment channel contract, an operator registry, a content blacklist, and a governance system. We did not invent any of the underlying primitives. We invented the protocol that composes them.
+The protocol surface is thin: a wire format for discovery and delivery, a payment pool contract, an operator registry, a content blacklist, and a governance system. We did not invent any of the underlying primitives. We invented the protocol that composes them.
 
 ## The economic shape
 
@@ -52,7 +52,7 @@ The split is deliberate. Volatility goes in one currency, used for alignment ove
 To set expectations, here's what decdn does _not_ do.
 
 - **We don't store data.** Storage is a different invariant. Origin storage stays where it already is — S3, R2, B2, MinIO, NFS, local disk — opaque to the network. We compete only on the delivery layer.
-- **We don't run our own chain.** We deploy on a public L2 and inherit Ethereum-grade security via fraud proofs. We do not split the team's attention between defending consensus and shipping a CDN.
+- **We don't run our own chain.** The token and governance live on Ethereum, and payments run on public low-cost chains. We do not split the team's attention between defending consensus and shipping a CDN.
 - **We don't pay operators in our own token.** Delivery is in USDC. Operator P&L tracks fiat costs in fiat-pegged revenue.
 - **We don't bolt onto an existing CDN.** This is its own protocol from the bottom up — not a sidecar, not a plugin layer, not an "edge computing" wrapper around someone else's bandwidth.
 
@@ -62,4 +62,4 @@ If you're a **node operator** — a sysadmin, a homelabber, a datacenter shop wi
 
 If you're a **content publisher** — a team shipping large payloads — decdn is the fraction-of-the-cost alternative to incumbent CDN pricing, with origin protection and optional end-to-end encryption built in.
 
-If you're an **end user**, you don't have to think about any of this. The client verifies bytes against the requested hash automatically; payment channels open and close in the background; the network finds the fastest peer.
+If you're an **end user**, you don't have to think about any of this. The client verifies bytes against the requested hash automatically; one payment pool pays every node in the background; the network finds the fastest peer.

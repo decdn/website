@@ -2,7 +2,7 @@
 title: "Stablecoin Settlement Is Not a Footnote"
 slug: stablecoin-settlement-is-not-a-footnote
 date: 2026-06-12
-summary: "Every prior decentralized delivery network priced bandwidth in a token whose value could halve overnight. decdn settles delivery in USDC and reserves its native token for alignment: bonding and governance."
+summary: "Every prior decentralized delivery network priced bandwidth in a token whose value could halve overnight. decdn settles delivery in USDC and reserves its native token for alignment: participation and governance."
 bucket: pillar
 ---
 
@@ -22,7 +22,7 @@ decdn delivery is paid in **USDC**. Not in TOKEN. Not in a wrapped reference ass
 
 This is what makes the operator P&L work as a small business. It's the same reason Stripe doesn't pay its merchants in Stripe shares.
 
-USDC payment channels open, top up, and settle using the same primitives as any other ERC-20. There's nothing experimental about the rails. We did not invent USDC; we did not invent ERC-20 channels; we did not invent the way a battle-tested signature checker handles EOA and ERC-1271 wallets uniformly. We composed all of it. That's a feature of "why now" — these primitives only became boring enough to depend on around 2023.
+USDC payment pools open, top up, and redeem signed vouchers using the same primitives as any other ERC-20. There's nothing experimental about the rails. We did not invent USDC; we did not invent voucher payments against an ERC-20 deposit; we did not invent the way a battle-tested signature checker handles EOA and ERC-1271 wallets uniformly. We composed all of it. That's a feature of "why now" — these primitives only became boring enough to depend on around 2023.
 
 ## What TOKEN is for, and what it isn't
 
@@ -30,14 +30,14 @@ We do issue a native token. It's called TOKEN. Its job is alignment, not payment
 
 What TOKEN does:
 
-- **Bonding.** A node operator bonds TOKEN to register, sized to the capacity they declare — larger operators bond more, along a super-linear curve. The bond is the operator's registration and capacity commitment. An operator that keeps serving blacklisted content can be ejected by governance, which deactivates its node: no rebate, no new vote weight, no origin seat. Clients police the rest themselves, because they verify every byte and sign the price into every voucher.
-- **Governance.** Voting weight comes from _proven delivered bytes_, not from locked or vote-escrowed tokens. Operators who actually move traffic steer protocol parameters — the fee split, the bond curve, blacklist administration — through the on-chain governor. Influence tracks contribution, not balance.
-- **Demand that tracks capacity.** Every new operator and every capacity upgrade buys TOKEN to bond. Demand is tied to the network's growth in capacity, not to a promise of yield.
+- **Participation.** A node operator holds a TOKEN deposit in the operator registry. Each 7-day epoch, the registry burns a share of TOKEN supply from that deposit in proportion to the capacity the operator declares. The burn is the price of a seat in the network. The operator can withdraw the rest of the deposit at any time. Clients police delivery themselves, because they verify every byte and sign the price into every voucher.
+- **Governance.** Voting weight comes from _paid declared capacity_, the capacity an operator burns TOKEN for, not from locked or vote-escrowed tokens. Weight is capped at 10% of the network per operator and ramps in with tenure. Operators steer the burn rate and the capacity floor through the on-chain governor. Influence tracks committed capacity, not balance.
+- **Demand that tracks capacity.** Every participating operator buys TOKEN to burn for the capacity it declares, every epoch. Demand is tied to the network's seats and declared capacity, not to a promise of yield.
 
 What TOKEN is _not_ for:
 
 - Paying delivery. We bill in USDC.
-- Operator revenue. Operators earn USDC. The TOKEN they bond is locked capital, not income.
+- Operator revenue. Operators earn USDC. The TOKEN they deposit pays for their seat and earns nothing.
 - Pricing bandwidth. The market discovers per-MB pricing in dollars, denominated the same way as the operator's server bill.
 
 This split is what Livepeer migrated to _after_ launching with single-token economics; we ship it from genesis. The lesson is in the public record: networks that try to pay operators in their own native token eventually realize the volatility coupling is a structural problem, not a tuning problem, and they fork. Better to land there from day one.
@@ -55,10 +55,10 @@ We did not need to design any of this. We needed to compose it. That's the lever
 
 ## The bottom line
 
-If you're a node operator: your earnings track your server bill in the same currency. You don't need to think about token-market dynamics to run a profitable node. You think about latency and cache hit rate.
+If you're a node operator: your earnings track your server bill in the same currency. Your revenue is USDC per byte, whatever TOKEN trades at. You think about latency and cache hit rate.
 
 If you're a content publisher: your delivery cost is denominated in dollars, the same as everything else on your invoice. Your monthly CDN line item is predictable.
 
-If you're a token holder: TOKEN demand comes from operators bonding it as the network grows, not from being forced into the medium-of-exchange role for a workload that needs sub-cent granularity. Token economics get to be about long-term alignment instead of short-term liquidity.
+If you're a token holder: TOKEN demand comes from operators burning it for the seats and capacity they run, not from being forced into the medium-of-exchange role for a workload that needs sub-cent granularity. Token economics get to be about long-term alignment instead of short-term liquidity.
 
 This is what we mean by "stablecoin settlement is not a footnote." It's the design choice that makes every other piece of the protocol economically coherent. Pull this thread and the whole network unravels.

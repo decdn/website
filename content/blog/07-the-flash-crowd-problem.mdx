@@ -40,7 +40,7 @@ Origin egress is the one cost the crowd does not multiply. The first fetch of a 
 
 ## Why that price survives the spike
 
-Any node holding the bytes is a valid source. No origin has to answer, no authoritative edge owns a URL, and nothing singular can drown. A client asking for a file sends probes and takes the best replies, and it starts pulling the file as soon as enough holders answer.
+Any node holding the bytes is a valid source. No origin has to answer, no authoritative edge owns a URL, and nothing singular can drown. A client asking for a file asks several holders at once and takes the best replies, and it starts pulling the file as soon as enough holders answer.
 
 Three mechanisms then compound, and demand strengthens every one of them.
 
@@ -48,13 +48,13 @@ Three mechanisms then compound, and demand strengthens every one of them.
 
 **Nodes advertise before they finish downloading.** A node publishes to the discovery layer as soon as it holds a single verified 64 MiB block. It becomes a source partway through becoming a copy. The second wave of requests has more places to go than the first did, and the third has more than the second.
 
-**The hottest object is the hardest to evict.** A probe pins the blob against cache eviction for 35 seconds, and one hold covers every peer asking for the same hash. Under a flash crowd, the file everyone wants becomes the file least likely to get dropped.
+**The hottest object is the hardest to evict.** Every paid stream pins its blob against cache eviction from its first voucher to its end. Under a flash crowd, paid streams on the file everyone wants overlap without a gap, so it becomes the file least likely to get dropped.
 
-**The network fails sideways rather than downward.** A saturated node does not queue you behind the crowd. Load-shedding is explicit: it returns a signed overload response and sends you elsewhere. The client tries to pull from different machines rather than waiting.
+**The network fails sideways rather than downward.** A saturated node does not queue you behind the crowd. Load-shedding is explicit: it returns a signed refusal and sends you elsewhere. The client tries to pull from different machines rather than waiting.
 
-**Capacity is permissionless, and the door has no queue at it.** An operator can bond and serve immediately, with no activation delay. One already registered and sitting on spare bandwidth can raise their declaration in a second. Leaving is the slow direction, not joining, because bond takes 14 days to withdraw, so supply that shows up is committed supply. The bond curve is super-linear on purpose, which means the cheap way to add capacity is more operators rather than a bigger one. Because every file is addressed by its hash, a machine is fungible the moment it arrives: no point of presence to configure, no origin affinity, no content to pre-place.
+**Capacity is permissionless, and the door has no queue at it.** An operator registers, funds a TOKEN deposit and joins discovery at the next 7-day epoch, with that epoch's burn paid at its start. One already participating and sitting on spare bandwidth needs no on-chain change to use it: clients pick holders by their own latency and price measurements, and declared capacity buys no traffic. The burn is linear in declared capacity above a 100 Mbps floor, so a big machine pays the same per Mbps as several small ones. Because every file is addressed by its hash, a machine is fungible the moment it arrives: no point of presence to configure, no origin affinity, no content to pre-place.
 
-There are two clocks. On the minutes a flash crowd actually lasts, what answers is the fleet that was already bonded, and what changes is how many of those machines can serve any given request, which climbs while the crowd is still showing up. On the longer clock, adding supply ahead of time is a simpler decision, and can be done in minutes, rather than a procurement cycle, and the spike itself is the signal that pays for it. Both of them beat guessing a number eleven months in advance.
+There are two clocks. On the minutes a flash crowd actually lasts, what answers is the fleet that was already participating, and what changes is how many of those machines can serve any given request, which climbs while the crowd is still showing up. On the longer clock, adding supply ahead of time is a simpler decision, and takes effect at the next weekly epoch rather than after a procurement cycle, and the spike itself is the signal that pays for it. Both of them beat guessing a number eleven months in advance.
 
 ## Where this actually stands
 
