@@ -47,7 +47,7 @@ This split is what Livepeer migrated to _after_ launching with single-token econ
 Five years ago, paying node operators on-chain meant designing a custom token, defending its market, and asking operators to take a position in your project's economic narrative. Five years later:
 
 - USDC and USDT clear the volume of meaningful payment networks. Settlement primitives are audited, attested, and battle-tested.
-- Layer-2 transaction costs are low enough ($0.05–0.10 per tx on the leading low-cost L2s) that opening, settling, and disputing a payment channel is a sub-dollar lifecycle. The full cycle on our target L2 is about $0.23.
+- Layer-2 transaction costs are low enough ($0.05–0.10 per tx on the leading low-cost L2s) that a payer opens one reusable payment pool for all its downloads, and nodes settle by batching many payers into one transaction, at a fraction of a cent per payer.
 - ERC-4337 account abstraction lets Safe smart wallets batch approvals today, and — in production — pay gas in USDC and use session keys for high-frequency voucher signing without exposing the master key.
 - Circle's CCTP gives us native USDC bridging across L2s, removing the trust assumption of wrapped-token bridges.
 
