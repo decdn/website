@@ -14,7 +14,7 @@ Decentralized CDNs have been attempted for a decade. Most got stuck before they 
 
 QUIC was an IETF draft until 2021. By 2024 it carried roughly a third of public web traffic and shipped natively in every major OS. The properties that matter for a delivery network are now load-bearing parts of the public internet, not a thing we have to build.
 
-- **Concurrent probing, then connection reuse.** For a CDN, the critical-path latency is probe fan-out, not the handshake: a cache-miss probes ~30 peers in parallel over `cdn/probe/v1` and `cdn/dht/v1`, taking the fastest good answers within a bounded ~500ms collection window and exiting early once enough replies arrive. Every connection still completes a full TLS 1.3 handshake — decdn does not use 0-RTT — but connection reuse and QUIC stream multiplexing carry repeat requests over an already-open connection instead of paying a fresh handshake each time. Five years ago we'd have had to build all of this on TCP+TLS ourselves.
+- **Concurrent discovery, then connection reuse.** For a CDN, the critical-path latency is discovery fan-out, not the handshake: a cache miss looks up holders over `cdn/dht/v1`, then opens every candidate in parallel over `cdn/client/v1`, stopping as soon as the answers cover the requested range and never waiting past a bounded 2 s ceiling. Every connection still completes a full TLS 1.3 handshake — decdn does not use 0-RTT — but connection reuse and QUIC stream multiplexing carry repeat requests over an already-open connection instead of paying a fresh handshake each time. Five years ago we'd have had to build all of this on TCP+TLS ourselves.
 - **NAT traversal as a library function.** iroh ships hole-punching, relay fallback, and direct-path upgrade as a single `Endpoint` API. The fraction of node operators behind residential NAT we can usefully include just went from ~10% to ~95% without us writing networking code.
 - **Connection migration.** A node operator's IP changing mid-stream — laptop sleep, mobile handoff, ISP renegotiation — doesn't kill the delivery session. This is the difference between "you need a static IP and a real datacenter" and "your spare 1U at home counts."
 
@@ -34,13 +34,13 @@ Result: every byte we deliver is verified by the receiving client at line rate. 
 
 USDC and USDT cleared north of $10T of on-chain volume in 2024 and are settled by Circle / Tether against actual reserves with monthly attestations. They are no longer "crypto experiments" — they are how dollars move on public chains. For a network of node operators with real infrastructure costs (VPS, bandwidth, storage), this is the difference between a viable business and a casino.
 
-A node operator who books $300/month in earnings keeps $300/month of buying power for their server bill, regardless of token-market conditions. USDC payment channels can be opened, topped up, and settled using the same primitives as any other ERC-20 — battle-tested, audited, with mature tooling.
+A node operator who books $300/month in earnings keeps $300/month of buying power for their server bill, regardless of token-market conditions. USDC payment pools can be opened, topped up, and redeemed against using the same primitives as any other ERC-20 — battle-tested, audited, with mature tooling.
 
 Five years ago the only way to pay node operators on-chain was a volatile native token. Every prior decentralized delivery network priced bandwidth in something whose value could halve overnight. We don't.
 
-## L2s: Payment channels are finally cheap enough to bother with
+## L2s: Per-MB payments are finally cheap enough to bother with
 
-Per-MB delivery payments are on the order of $0.00001 — six orders of magnitude below any L1 transaction fee. Without an off-chain channel mechanism the economics never close. But payment channels need to _open_ and _settle_ on-chain, which on Ethereum mainnet costs $5–50 per transaction. That kills the channel before it starts.
+Per-MB delivery payments are on the order of $0.00001 — six orders of magnitude below any L1 transaction fee. Without off-chain vouchers the economics never close. But vouchers need an on-chain deposit to draw from, and every deposit and redemption is a transaction, which on Ethereum mainnet costs $5–50. That kills per-MB payment before it starts.
 
 The current generation of low-cost EVM L2s brought execution costs to ~$0.05–0.10 per transaction while keeping Ethereum-grade security via fraud proofs. decdn puts that cost where it amortizes best. A payer opens one reusable payment pool and tops it up now and then, with no open or close per node or per download. The nodes carry settlement: each redeems its vouchers when it chooses, batching many payers into one transaction, at a fraction of a cent per payer. That is what makes per-MB unit economics work. It did not exist in production before 2023.
 
@@ -63,7 +63,7 @@ The demand-side market existed at this scale for the first time around 2023. The
 The supply-side primitives are ready. The demand-side pain is acute. The category has no incumbent. Three things have to be true at once for a decentralized delivery network to work, and for the first time, all three are.
 
 1. **The transport stack is fast enough** that a residential or commodity-VPS node can serve at CDN-comparable latency. (QUIC + iroh + BLAKE3.)
-2. **The settlement stack is cheap enough** that per-MB delivery economics close. (USDC + L2 payment channels.)
+2. **The settlement stack is cheap enough** that per-MB delivery economics close. (USDC + payment pools on L2s.)
 3. **The demand exists at scale** so the supply side has something worth showing up for.
 
 Each leg of that tripod arrived in its current form within the last 24–36 months. The team that ships now has a window before either a hyperscaler retrofits delivery onto a storage DePIN or a well-funded entrant starts from scratch. After that, network effects in the operator fleet and content cache state lock in the first competent shipper.

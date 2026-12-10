@@ -2,13 +2,13 @@
 title: "Show Me the Money: A 100-TB/Month Node, Line by Line"
 slug: show-me-the-money
 date: 2026-06-22
-summary: "A single decdn node at the 100-TB/month launch-fleet target, walked line by line: $1,024 billed, $662 left in liquid USDC after the protocol share, cache-miss pulls, infrastructure, and gas."
+summary: "A single decdn node at the 100-TB/month launch-fleet target, walked line by line: $1,024 billed, $662 left in liquid USDC after the service fee, cache-miss pulls, infrastructure, and gas, before the participation seat."
 bucket: operator
 ---
 
-$1,024 billed. $662 left, in liquid USDC.
+$1,024 billed. $662 left, in liquid USDC, before the participation seat.
 
-That is the reference month for a healthy decdn node at the launch-fleet target: 100 TB served at a market rate of $0.01/GB. The point is not to claim every node always earns that number. The point is to show the cash path, line by line, without mixing operator revenue, token alignment, and protocol treasury flow into one blurry headline.
+That is the reference month for a healthy decdn node at the launch-fleet target: 100 TB served at a market rate of $0.01/GB. The point is not to claim every node always earns that number. The point is to show the cash path, line by line, without mixing operator revenue, the participation seat, and the service fee into one blurry headline.
 
 ## The setup
 
@@ -24,7 +24,7 @@ The traffic mix is:
 | Peer delivery    |          30 TB | Other nodes paying this node for cache-miss pulls |
 | **Total served** |     **100 TB** | Every served byte is paid delivery                |
 
-Both streams are revenue. When another node needs a blob this node already has, it opens or extends a payment channel and pays for the pull. From this node's point of view, that peer request is another paid delivery.
+Both streams are revenue. When another node needs a blob this node already has, it pays for the pull from its payment pool. From this node's point of view, that peer request is another paid delivery.
 
 This is why cache quality matters. A useful cache is not a favor to the network. It is inventory.
 
@@ -38,17 +38,16 @@ The arithmetic is:
 100,000 GB x 1,024 MB/GB x $0.00001/MB = $1,024
 ```
 
-That $1,024 is gross settlement volume, not operator take-home. Every settlement splits two ways, shown here with the launch values:
+That $1,024 is gross settlement volume, not operator take-home. Every settlement splits two ways, shown here with the reference deployment values:
 
-| Leg             | Share | Cash path                                                       |
-| --------------- | ----: | --------------------------------------------------------------- |
-| Operator base   |   60% | USDC to the serving operator, in the redemption transaction     |
-| Operator rebate |   30% | USDC to the serving operator, through FeeRouter after the sweep |
-| Treasury        |   10% | USDC to the protocol treasury                                   |
+| Leg            | Share | Cash path                                                            |
+| -------------- | ----: | -------------------------------------------------------------------- |
+| Operator share |   90% | USDC to the serving operator, in the redemption transaction          |
+| Service fee    |   10% | USDC swept to Ethereum, where FeeRouter pays it to the fee recipient |
 
-The rebate is a governable share of the protocol's 40%, and it arrives on the governance chain. The 60% base is fixed in each payment pool.
+The 90% operator share is fixed in each payment pool, so no vote can lower it.
 
-Node-to-node cache-miss pulls do not bypass this split. A peer settlement routes the same way a client settlement does. That keeps the accounting simple, and fake self-volume always costs the treasury share.
+Node-to-node cache-miss pulls do not bypass this split. A peer settlement routes the same way a client settlement does. That keeps the accounting simple, and fake self-volume pays the 10% service fee on every cycle.
 
 So the reference month becomes:
 
@@ -58,7 +57,7 @@ So the reference month becomes:
 | Peer delivery, about 30 TB   |          $307 |                $276 |
 | **Total operator inflow**    |    **$1,024** |            **$921** |
 
-The other ~$102 funds the treasury.
+The other ~$102 is the service fee, paid to the fee recipient.
 
 ## Cash costs
 
@@ -66,7 +65,7 @@ The largest variable cost is paid cache misses.
 
 The 70/30 traffic split describes outgoing served bytes: 70 TB to clients, 30 TB to peer nodes. Separately, the 85% cache-hit assumption says this node has to buy 15 TB from peers to cover its own misses. Peer delivery is revenue; cache-miss pulling is cost.
 
-When this node does not have a requested blob, it can redirect the client to another node, or it can pull the blob through, cache it locally, and stream it to the client. Pull-through is the better default: it keeps the client on this node's channel, keeps the request fast, and warms the cache for the next request.
+When this node does not have a requested blob, it can redirect the client to another node, or it can pull the blob through, cache it locally, and stream it to the client. Pull-through is the better default: it keeps the client's stream on this node, keeps the request fast, and warms the cache for the next request.
 
 At an 85% cache hit rate, 15% of served traffic has to be pulled from peers:
 
@@ -77,31 +76,35 @@ At an 85% cache hit rate, 15% of served traffic has to be pulled from peers:
 
 Infrastructure is the next line. At this volume, the model uses **$95/month** as the conservative hosting anchor. That reflects the point where a metered VPS with overage and a 1 Gbps unmetered setup are effectively competing choices.
 
-L2 gas is small, but not zero. Channel opens, withdrawals, cooperative closes, and settlement all need budget. The model uses **$10/month** for channel operations at normal L2 fee levels.
+L2 gas is small, but not zero. Batched pool redemptions and fee sweeps need budget. The model uses **$10/month** for payment-chain gas at normal L2 fee levels.
+
+The participation seat is the last line. Each 7-day epoch, `OperatorRegistry` burns TOKEN from the operator's withdrawable deposit in proportion to declared capacity, and at the 100 Mbps floor that is 100 × `k` × TOKEN supply. Governance moves `k` to hold the seat's dollar cost near a target, so it stays a workable cost as TOKEN's price moves. The dollar totals below leave it out.
 
 Total cash costs:
 
-| Cost             |   Amount |
-| ---------------- | -------: |
-| Cache-miss pulls |     $154 |
-| Infrastructure   |      $95 |
-| L2 gas           |      $10 |
-| **Total**        | **$259** |
+| Cost                       |                           Amount |
+| -------------------------- | -------------------------------: |
+| Cache-miss pulls           |                             $154 |
+| Infrastructure             |                              $95 |
+| L2 gas                     |                              $10 |
+| Participation seat         | TOKEN burn at the 100 Mbps floor |
+| **Total, before the seat** |                         **$259** |
 
 ## Operator P&L
 
 Put the revenue and costs together:
 
-| Line                                 |    Amount |
-| ------------------------------------ | --------: |
-| Client delivery, operator cash share |     +$645 |
-| Peer delivery, operator cash share   |     +$276 |
-| Cache-miss pulls                     |     -$154 |
-| Infrastructure                       |      -$95 |
-| L2 gas                               |      -$10 |
-| **Net liquid USDC**                  | **+$662** |
+| Line                                 |                           Amount |
+| ------------------------------------ | -------------------------------: |
+| Client delivery, operator cash share |                            +$645 |
+| Peer delivery, operator cash share   |                            +$276 |
+| Cache-miss pulls                     |                            -$154 |
+| Infrastructure                       |                             -$95 |
+| L2 gas                               |                             -$10 |
+| Participation seat                   | TOKEN burn at the 100 Mbps floor |
+| **Net liquid USDC, before the seat** |                        **+$662** |
 
-That is **$662/month of liquid USDC**, about 65% of gross billed delivery.
+That is **$662/month of liquid USDC** before the seat, about 65% of gross billed delivery.
 
 This number moves with operating quality. A warmer cache improves it. Better bandwidth improves it. The reference case is deliberately ordinary: a 1 Gbps-class node, 100 TB/month, 85% cache hit rate, $0.01/GB market pricing.
 
@@ -115,4 +118,4 @@ Second, payment pools make per-MB billing cheap enough to matter. Byte-level pay
 
 Third, cache misses are paid. Popular content spreads because the next node can earn from holding it, not because someone asked nicely.
 
-That is the operator thesis in one sentence: serve useful bytes, keep the right cache warm, and settle in stable currency. The launch-ramp subsidy covers the cold-start period while traffic fills in. At 100 TB/month, the reference node clears **$662/month** in liquid USDC.
+That is the operator thesis in one sentence: serve useful bytes, keep the right cache warm, and settle in stable currency. The launch-ramp subsidy covers the cold-start period while traffic fills in. At 100 TB/month, the reference node clears **$662/month** in liquid USDC before its seat.

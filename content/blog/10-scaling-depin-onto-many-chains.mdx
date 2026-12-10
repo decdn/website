@@ -34,7 +34,7 @@ decdn started as the usual DePIN, with one chain for everything. This post tells
 
 Stop mirroring trust. Keep governance on Ethereum. Let payments run on any chain that has native USDC. Connect the two with one message.
 
-Each payment contract pays a node its share at once. In the reference deployment that share is 60%. The contract fixes it, so no vote can lower it. The contract holds the rest. Anyone can send that remainder to Ethereum in a single Circle CCTP transfer. The transfer carries a note of how many bytes each node served. Ethereum decides what that means for votes, the node's rebate and the treasury. The payment chain never learns about the token, the bond or the vote.
+Each payment contract pays a node its share at once. In the reference deployment that share is 90%. The contract fixes it, so no vote can lower it. The contract holds the rest, a 10% service fee. Anyone can send that remainder to Ethereum in a single Circle CCTP transfer. The transfer carries a note of each node's part. On Ethereum the whole fee goes to the fee recipient, and it earns no vote weight. The payment chain never learns about the token, the deposit or the vote.
 
 ## What any DePIN can take from this
 
@@ -44,18 +44,18 @@ You do not need our contracts to use the pattern. Six rules carry over.
 2. **Let customers pay in what they already hold.** Accept one widely held stablecoin, natively, on every chain where it exists. Do not ask customers to bridge. Do not build a multi-token system to avoid saying no.
 3. **Send proof, not state.** Do not copy your bond or your registry onto every payment chain. Send the trust layer one message that proves itself, and let that message carry money and activity together.
 4. **Make payment contracts boring.** Give them no admin keys, no governance and no upgrade path. Fix every setting at deploy time. Guarantee the provider's share in the contract itself, so no vote can lower it.
-5. **Price influence in money.** Make voting weight cost real money per unit of work, and set that price on the trust layer. Then no payment chain can mint weight cheaply, whoever deploys it.
+5. **Price influence in money.** Make voting weight cost real money, and charge it on the trust layer. Then no payment chain can mint weight cheaply, whoever deploys it.
 6. **Admit chains by rule, not by list.** State what a chain needs: a native stablecoin, a canonical way to reach the trust layer, and a censorship window shorter than your grace period. Our rule admits rollups such as Arbitrum and Base. It admits L1s too: Avalanche, with an open validator set, and Arc, with a permissioned one. Then let anyone deploy.
 
 ## Prior art
 
-None of the pieces is new. Beefy sends the fees from each chain it runs on back to Ethereum, and Circle's CCTP is one of its transports. Wormhole's MultiGov collects votes on spoke chains and tallies them on a hub chain. EigenLayer lets operators put restaked ETH behind services that run elsewhere. Each one moves money, votes or security to a chain that holds the trust. We join the pieces for delivery work. The money that crosses the chain prices the weight, and the same message says which node earned it. We have not found another DePIN that combines them this way.
+None of the pieces is new. Beefy sends the fees from each chain it runs on back to Ethereum, and Circle's CCTP is one of its transports. Wormhole's MultiGov collects votes on spoke chains and tallies them on a hub chain. EigenLayer lets operators put restaked ETH behind services that run elsewhere. Each one moves money, votes or security to a chain that holds the trust. We join the pieces for delivery work. Only the service fee crosses the chain, and the same message says which node's traffic paid it. We have not found another DePIN that combines them this way.
 
 ## What it costs
 
-Heavy actions run on Ethereum. Registering a node costs about a million gas, once. Bond changes, blacklist updates and votes also run there. These actions are rare. The frequent ones, payment and redemption, stay on the payment chains, where gas is cheap.
+Heavy actions run on Ethereum. Registering a node costs about a million gas, once. Deposit changes, blacklist updates and votes also run there. These actions are rare. The frequent ones, payment and redemption, stay on the payment chains, where gas is cheap.
 
-Operator income arrives in two places. The immediate share lands on the payment chain. The rest lands on Ethereum after a transfer. A standard CCTP transfer takes minutes to reach Ethereum. From rollups such as Arbitrum and Base it takes about 15 to 20 minutes.
+All operator income lands on the payment chain, in the redemption transaction. Only the service fee crosses to Ethereum. A standard CCTP transfer takes minutes to reach Ethereum. From rollups such as Arbitrum and Base it takes about 15 to 20 minutes.
 
 You inherit the stablecoin's trust model. For USDC, Circle can pause transfers, freeze addresses and pause CCTP message receipt.
 

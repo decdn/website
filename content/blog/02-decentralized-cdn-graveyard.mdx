@@ -32,7 +32,7 @@ Token-incentivized P2P video delivery layered as a sidecar to existing CDNs. The
 
 ## Livepeer (2018–)
 
-Livepeer is a transcoding marketplace, not a delivery network — but it shipped the volatility split from day one: ETH for job payments, LPT for staking. That two-currency design is the same shape we use (USDC for payments, TOKEN for bonding), and the fact that the earliest decentralized compute marketplace arrived at it from launch is itself a validation. The lesson we take is that paying operators in your own volatile native token is the thing serious networks either avoid from the start or eventually migrate away from.
+Livepeer is a transcoding marketplace, not a delivery network — but it shipped the volatility split from day one: ETH for job payments, LPT for staking. That two-currency design is the same shape we use (USDC for payments, TOKEN for the capacity burn that prices participation), and the fact that the earliest decentralized compute marketplace arrived at it from launch is itself a validation. The lesson we take is that paying operators in your own volatile native token is the thing serious networks either avoid from the start or eventually migrate away from.
 
 Livepeer's other constraint: it's compute, not delivery. The transcoded output still has to land somewhere, and that somewhere is — in practice — a centralized CDN. Livepeer is a complementary network to ours, not a competitor.
 
@@ -48,7 +48,7 @@ The pattern: storage and delivery look similar but optimize for opposite invaria
 
 ## MaidSafe / Safe Network (2006–)
 
-The longest-running cautionary tale: nineteen years from founding to phase-1 mainnet. MaidSafe (now Autonomi) finally went live in February 2025, with full functionality still phasing through 2026. The lesson is less about the specific design and more about scope: trying to redesign the storage primitive, the routing layer, the consensus layer, the identity layer, _and_ the economic layer simultaneously means none of them ship on any reasonable timeline. Every layer in our stack — Rust, QUIC, iroh, BLAKE3, USDC, a public L2, ERC-4337 — is something we did not invent. We invented the protocol that composes them.
+The longest-running cautionary tale: nineteen years from founding to phase-1 mainnet. MaidSafe (now Autonomi) finally went live in February 2025, with full functionality still phasing through 2026. The lesson is less about the specific design and more about scope: trying to redesign the storage primitive, the routing layer, the consensus layer, the identity layer, _and_ the economic layer simultaneously means none of them ship on any reasonable timeline. Every layer in our stack — Rust, QUIC, iroh, BLAKE3, USDC, Ethereum and public L2s, ERC-4337 — is something we did not invent. We invented the protocol that composes them.
 
 **The lesson:** scope discipline is a feature.
 

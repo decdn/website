@@ -22,7 +22,7 @@ This isn't just a pricing difference. It's a different shape of system. Every li
 
 Storage networks place data deliberately and replicate it. The user (or the protocol) declares a replication factor; the network selects N hosts; data is striped or copied across them; the protocol monitors and re-replicates when a host disappears. Placement is a control-plane decision. The hosts are usually static for the lifetime of the deal.
 
-Delivery networks place data _emergently_. A blob propagates because someone requested it from somewhere it wasn't, the closest node didn't have it, and the closest node paid a peer who did and cached the bytes for the next request. The replication count is whatever the demand gradient produces. There's no replication factor to set; there's a price-per-MB and a probe latency and a unified selection score, and the rest is market.
+Delivery networks place data _emergently_. A blob propagates because someone requested it from somewhere it wasn't, the closest node didn't have it, and the closest node paid a peer who did and cached the bytes for the next request. The replication count is whatever the demand gradient produces. There's no replication factor to set; there's a price-per-MB and a path latency and a unified selection score, and the rest is market.
 
 This is why we make every node-to-node cache-miss pull a paid transaction. The economic gradient _is_ the replication strategy. Make popular content cheap to serve nearby (because someone else paid to drag it there once), and the next operator over has every reason to cache it. Storage networks have to design replication; we design the price curve and let placement happen.
 
@@ -32,7 +32,7 @@ Storage networks tend toward endowment pricing — pay once at upload, the netwo
 
 Delivery networks have to bill per-MB, in real time, with sub-cent granularity. That's not optional — it's how you let the spot market discover what content is worth moving and what isn't. A pre-paid endowment can't give you that signal because there's no marginal cost to retrieval; everyone who already paid the upload fee should hammer the network forever, and they will.
 
-We bill in USDC, off-chain, in payment channels that settle on a low-cost L2 once. A voucher for the next megabyte is a signed message, not a transaction. That's the only billing model we found where the unit economics close at $0.01/GB without compromising the granularity.
+We bill in USDC, off-chain, against a payment pool that the payer opens once on a low-cost chain and reuses with every node. A voucher for the next megabyte is a signed message, not a transaction. That's the only billing model we found where the unit economics close at $0.01/GB without compromising the granularity.
 
 ## Origin stays where it is
 
@@ -50,4 +50,4 @@ This is what hidden origins buys us:
 
 The thing that falls out of the "we don't store" decision is that nearly every architectural choice cascades. We don't need a continuous proof system. We don't need replication factor management. We don't need a deal market. We don't need cold-storage-grade durability guarantees. We don't need a separate retrieval protocol bolted on top of a storage protocol.
 
-What we need is a fast probe, a paid stream, an off-chain channel, and a cache eviction policy. Every layer is in service of one objective: get the byte to the client faster and cheaper than the centralized alternative. Storage stays where it is.
+What we need is a fast discovery round, a paid stream, an off-chain voucher, and a cache eviction policy. Every layer is in service of one objective: get the byte to the client faster and cheaper than the centralized alternative. Storage stays where it is.
