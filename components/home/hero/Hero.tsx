@@ -32,7 +32,10 @@ export function Hero() {
           id="intro-h"
           className="hug flex flex-col text-h1 leading-[0.9] font-semibold"
         >
-          <span className="rise rise-1">{HERO_HEADLINE[0]}</span>
+          <span className="rise rise-1">{HERO_HEADLINE[0]}</span>{" "}
+          {/* The space joins the two lines in the HTML text, so a reader that
+              strips tags gets two words; a flex container drops a
+              whitespace-only text node, so the layout does not change. */}
           <span className="rise rise-2 pl-[7vw]">
             {HERO_HEADLINE[1]}
             <span aria-hidden className="text-whisper">
